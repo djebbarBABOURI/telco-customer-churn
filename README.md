@@ -8,9 +8,14 @@ Données : Telco Customer Churn (jeu d'exemple publié par IBM, 7043 clients, 21
 
 python -m src.data
 
-Comparaison des modèles de classification
-
+2. Comparaison des modèles
 python -m src.clf_compare
+
+3. Optimisation des hyperparamètres
+python -m src.clf_tune
+
+4. Évaluation du modèle
+python -m src.clf_evaluate
 
 ## Resultats des analyses 
 
@@ -47,3 +52,21 @@ Le churn est principalement associé à une faible ancienneté, aux contrats men
 ## 5. Conclusion générale
 
 Le Gradient Boosting est le meilleur modèle parmi ceux testés pour prédire le churn.
+
+## 6. Courbes ROC et Precision-Recall
+
+- **Courbe ROC (AUC = 0.85) :** Le modèle présente une bonne capacité à distinguer les clients susceptibles de résilier de ceux qui ne résilient pas.
+- **Courbe Precision-Recall (AP = 0.66) :** Le modèle offre un compromis entre la précision et le rappel. Lorsque le rappel augmente, la précision diminue progressivement.
+
+**Conclusion :** Les deux courbes confirment que le Gradient Boosting possède une bonne capacité prédictive. Cependant, il reste nécessaire d'ajuster le seuil de classification pour détecter davantage de clients à risque tout en limitant les fausses alertes.
+
+
+## 8. Optimisation du seuil de classification
+
+Le seuil de classification a été ajusté afin de réduire le coût des erreurs liées à la prédiction du churn.
+
+- **Seuil initial (0.50) :** coût de 102 300.
+- **Seuil optimisé (0.14) :** coût de 62 900.
+- **Réduction du coût :** environ 38,5 %.
+
+**Conclusion :** L'ajustement du seuil de 0.50 à 0.14 permet de réduire significativement le coût estimé, passant de 102 300 à 62 900. et donc le seuil de 0.14 permet de détecter davantage de clients susceptibles de résilier, réduisant ainsi les faux négatifs.
