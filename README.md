@@ -8,6 +8,10 @@ Données : Telco Customer Churn (jeu d'exemple publié par IBM, 7043 clients, 21
 
 python -m src.data
 
+Comparaison des modèles de classification
+
+python -m src.clf_compare
+
 ## Resultats des analyses 
 
 ### 1. Variables catégorielles
@@ -24,3 +28,22 @@ Les clients ayant résilié présentent généralement une ancienneté et des ch
 
 ### Conclusion générale
 Le churn est principalement associé à une faible ancienneté, aux contrats mensuels et à certaines caractéristiques des services et paiements. Ces variables seront utiles pour construire un modèle prédictif de résiliation.
+
+
+## 4. Comparaison des modèles de classification
+
+| Modèle | ROC-AUC | Average Precision |
+|---|---:|---:|
+| Gradient Boosting | 0.848 | 0.671 |
+| Logistic Regression | 0.846 | 0.664 |
+| Random Forest | 0.842 | 0.655 |
+| KNN | 0.836 | 0.626 |
+| Baseline | 0.500 | 0.265 |
+
+**Conclusion :** Le Gradient Boosting obtient les meilleures performances, avec un ROC-AUC de 0.848 et une Average Precision de 0.671.
+
+**Comparaison avec la baseline :** Tous les modèles testés surpassent nettement la baseline (ROC-AUC de 0.500 et Average Precision de 0.265), ce qui montre leur capacité à mieux distinguer les clients susceptibles de résilier. Le Gradient Boosting obtient la meilleure amélioration.
+
+## 5. Conclusion générale
+
+Le Gradient Boosting est le meilleur modèle parmi ceux testés pour prédire le churn.
