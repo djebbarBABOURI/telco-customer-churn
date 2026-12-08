@@ -70,3 +70,34 @@ Le seuil de classification a été ajusté afin de réduire le coût des erreurs
 - **Réduction du coût :** environ 38,5 %.
 
 **Conclusion :** L'ajustement du seuil de 0.50 à 0.14 permet de réduire significativement le coût estimé, passant de 102 300 à 62 900. et donc le seuil de 0.14 permet de détecter davantage de clients susceptibles de résilier, réduisant ainsi les faux négatifs.
+
+
+## 9. Comparaison des modèles de régression
+
+L'objectif est de prédire une valeur numérique à partir des caractéristiques des clients.
+
+| Modèle | R² | MAE |
+|---|---:|---:|
+| Ridge | **0.999** | **0.783** |
+| Gradient Boosting | 0.999 | 0.859 |
+| Random Forest | 0.998 | 1.027 |
+| Baseline | -0.001 | 26.261 |
+
+**Interprétation :**
+- **Ridge :** obtient les meilleures performances, avec la MAE la plus faible.
+- **Gradient Boosting :** présente des performances très proches de Ridge.
+- **Random Forest :** offre également de bons résultats, légèrement inférieurs.
+- **Baseline :** présente des performances nettement plus faibles que les autres modèles.
+
+**Conclusion :** Ridge est le meilleur modèle de régression parmi ceux testés. Il présente une erreur absolue moyenne de 0.783, contre 26.261 pour la baseline.
+
+
+### Évaluation du modèle de régression
+|Modèle|	R²|	MAE|
+|---|---:|---:|
+|Ridge|	0.999	|0.79|
+
+Interprétation :
+- R² = 0.999 : le modèle explique environ 99,9 % de la variance de la variable cible sur les données de test.
+- MAE = 0.79 : l'écart absolu moyen entre les valeurs prédites et réelles est de 0,79 unité.
+Conclusion : le modèle Ridge obtient de très bonnes performances.
