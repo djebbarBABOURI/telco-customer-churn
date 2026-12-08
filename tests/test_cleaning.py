@@ -1,4 +1,4 @@
-from src.cleaning import load_clean
+from data.cleaning import load_clean
 
 
 def test_clean():

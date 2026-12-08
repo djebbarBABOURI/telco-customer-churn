@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import seaborn as sns
-from .cleaning import load_clean
-from .config import save_fig
+from ..data.cleaning import load_clean
+from ..config import save_fig
 
 
 def run():

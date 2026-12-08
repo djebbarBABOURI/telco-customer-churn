@@ -1,5 +1,5 @@
 import pandas as pd
-from .config import RAW
+from ..config import RAW
 
 
 def load_raw(path=RAW):

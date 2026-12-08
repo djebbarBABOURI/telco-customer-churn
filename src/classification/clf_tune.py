@@ -2,8 +2,8 @@ import joblib
 import pandas as pd
 from sklearn.model_selection import GridSearchCV
 from .clf_compare import make_pipeline
-from .config import MODELS, OUT
-from .split import get_split
+from ..config import MODELS, OUT
+from ..features.split import get_split
 
 GRIDS = {
     "logistic": {"model__C": [0.01, 0.1, 1, 10]},

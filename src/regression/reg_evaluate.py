@@ -2,7 +2,7 @@ import joblib
 import matplotlib.pyplot as plt
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, r2_score
-from .config import MODELS, OUT, save_fig
+from ..config import MODELS, OUT, save_fig
 from .reg_compare import get_split, make_pipeline
 
 

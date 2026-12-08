@@ -1,8 +1,8 @@
 import pandas as pd
 from sklearn.model_selection import cross_val_predict
-from .cleaning import load_clean
-from .config import OUT
-from .reg_compare import get_data, make_pipeline
+from ..data.cleaning import load_clean
+from ..config import OUT
+from ..regression.reg_compare import get_data, make_pipeline
 
 
 def run():

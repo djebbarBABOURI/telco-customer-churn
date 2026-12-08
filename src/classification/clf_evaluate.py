@@ -2,8 +2,8 @@ import joblib
 import matplotlib.pyplot as plt
 from sklearn.metrics import (PrecisionRecallDisplay, RocCurveDisplay, average_precision_score,
                              classification_report, roc_auc_score)
-from .config import MODELS, save_fig
-from .split import get_split
+from ..config import MODELS, save_fig
+from ..features.split import get_split
 
 
 def run():

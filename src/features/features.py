@@ -1,4 +1,4 @@
-from .config import SERVICES
+from ..config import SERVICES
 
 
 def add_features(df):

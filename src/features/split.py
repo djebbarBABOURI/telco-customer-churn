@@ -1,6 +1,6 @@
 from sklearn.model_selection import train_test_split
-from .cleaning import load_clean
-from .config import RS
+from ..data.cleaning import load_clean
+from ..config import RS
 from .features import add_features
 
 

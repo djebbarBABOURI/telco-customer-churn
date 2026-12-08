@@ -6,16 +6,16 @@ Données : Telco Customer Churn (jeu d'exemple publié par IBM, 7043 clients, 21
 
 ## commandes :
 
-python -m src.data
+python -m src.data.data
 
 2. Comparaison des modèles
-python -m src.clf_compare
+python -m src.classification.clf_compare
 
 3. Optimisation des hyperparamètres
-python -m src.clf_tune
+python -m src.classification.clf_tune
 
 4. Évaluation du modèle
-python -m src.clf_evaluate
+python -m src.classification.clf_evaluate
 
 ## Resultats des analyses 
 

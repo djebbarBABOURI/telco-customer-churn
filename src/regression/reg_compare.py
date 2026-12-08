@@ -4,9 +4,9 @@ from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import KFold, cross_validate, train_test_split
 from sklearn.pipeline import Pipeline
-from .cleaning import load_clean
-from .config import OUT, RS, SERVICES
-from .preprocessing import build_preprocessor
+from ..data.cleaning import load_clean
+from ..config import OUT, RS, SERVICES
+from ..features.preprocessing import build_preprocessor
 
 FEATURES = SERVICES + ["InternetService", "Contract", "PaymentMethod", "tenure"]
 MODELS_REG = {

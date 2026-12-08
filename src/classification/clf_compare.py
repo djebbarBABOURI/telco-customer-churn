@@ -5,9 +5,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
-from .config import OUT, RS
-from .preprocessing import build_preprocessor
-from .split import get_split
+from ..config import OUT, RS
+from ..features.preprocessing import build_preprocessor
+from ..features.split import get_split
 
 MODELS_CLF = {
     "baseline": DummyClassifier(strategy="prior"),

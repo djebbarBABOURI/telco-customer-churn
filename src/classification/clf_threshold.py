@@ -2,8 +2,8 @@ import joblib
 import numpy as np
 from sklearn.metrics import confusion_matrix
 from sklearn.model_selection import cross_val_predict
-from .config import MODELS
-from .split import get_split
+from ..config import MODELS
+from ..features.split import get_split
 
 COST_FN, COST_FP = 500, 100
 

@@ -1,7 +1,7 @@
 from sklearn.ensemble import IsolationForest
-from .cleaning import load_clean
-from .config import OUT, RS
-from .features import add_features
+from ..data.cleaning import load_clean
+from ..config import OUT, RS
+from ..features.features import add_features
 
 
 def run():
