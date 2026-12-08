@@ -1,0 +1,28 @@
+import joblib
+from sklearn.model_selection import cross_val_predict
+from src.data.cleaning import load_clean
+from src.config import MODELS, OUT
+from src.features.split import get_xy
+
+SUCCES, COUT_OFFRE = 0.30, 50
+
+
+def expected_gain(proba, monthly):
+    return proba * SUCCES * monthly * 12 - COUT_OFFRE
+
+
+def run():
+    X, y = get_xy()
+    model = joblib.load(MODELS / "churn.joblib")
+    # hors échantillon : aucun client n'est noté par un modèle qui l'a vu
+    proba = cross_val_predict(model, X, y, cv=5, method="predict_proba")[:, 1]
+    df = load_clean()
+    res = df[["customerID", "Contract", "MonthlyCharges"]].assign(proba=proba.round(3))
+    res["gain"] = expected_gain(res["proba"], res["MonthlyCharges"]).round(2)
+    res = res[(df["Churn"] == 0) & (res["gain"] > 0)].sort_values("gain", ascending=False)
+    res.to_csv(OUT / "clients_prioritaires.csv", index=False)
+    print(len(res), "clients actifs rentables à contacter")
+
+
+if __name__ == "__main__":
+    run()
