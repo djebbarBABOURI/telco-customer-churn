@@ -115,4 +115,19 @@ L'objectif est de comparer K-Means et Agglomerative Clustering afin de détermin
 | Agglomerative | 2 | 0.404 | 0.975 |
 
 **Conclusion :** K-Means donne les meilleurs résultats. K = 2 maximise le score Silhouette, tandis que K = 4 minimise l'indice Davies-Bouldin.
-K-Means avec K = 4 est retenu, car il présente le meilleur indice Davies-Bouldin (0.781) tout en conservant un score Silhouette satisfaisant (0.421).
+K-Means avec K = 2 est retenu.
+
+## 11. Profilage des clusters
+
+L'objectif est d'analyser les caractéristiques moyennes des clients de chaque segment afin d'identifier leurs comportements.
+
+| Segment | Ancienneté | Facture mensuelle | Services | Churn | Clients |
+|---|---:|---:|---:|---:|---:|
+| 0 | 46.54 | 89.44 | 5.28 | 24 % | 3152 |
+| 1 | 20.89 | 44.77 | 1.81 | 28 % | 3891 |
+
+**Interprétation :**
+- **Segment 0 :** clients anciens, utilisant davantage de services et ayant des factures élevées.
+- **Segment 1 :** clients moins anciens, utilisant moins de services et ayant des factures plus faibles.
+
+**Conclusion :** le clustering identifie deux profils distincts : les clients fidèles et multi-services (segment 0) et les clients moins anciens et moins équipés (segment 1), dont le taux de churn est légèrement plus élevé (28 %).
