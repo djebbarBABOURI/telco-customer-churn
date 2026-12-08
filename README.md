@@ -131,3 +131,23 @@ L'objectif est d'analyser les caractéristiques moyennes des clients de chaque s
 - **Segment 1 :** clients moins anciens, utilisant moins de services et ayant des factures plus faibles.
 
 **Conclusion :** le clustering identifie deux profils distincts : les clients fidèles et multi-services (segment 0) et les clients moins anciens et moins équipés (segment 1), dont le taux de churn est légèrement plus élevé (28 %).
+
+
+
+## 12. Règles d'association
+
+L'objectif est d'identifier les services fréquemment souscrits ensemble grâce à l'algorithme Apriori.
+
+| Antécédents | Conséquent | Support | Confiance | Lift |
+|---|---|---:|---:|---:|
+| DeviceProtection, StreamingTV | StreamingMovies | 0.178 | 0.800 | 2.063 |
+| DeviceProtection, StreamingMovies | StreamingTV | 0.178 | 0.786 | 2.046 |
+| MultipleLines, StreamingMovies | StreamingTV | 0.172 | 0.760 | 1.977 |
+| MultipleLines, StreamingTV | StreamingMovies | 0.172 | 0.767 | 1.976 |
+| StreamingMovies, StreamingTV | DeviceProtection | 0.178 | 0.646 | 1.880 |
+
+**Interprétation :**
+- La règle la plus forte associe DeviceProtection et StreamingTV à StreamingMovies (confiance de 80 %).
+- Un lift supérieur à 1 indique une association positive entre les services.
+- Les clients souscrivent fréquemment aux services de streaming et à la protection des appareils ensemble.
+
