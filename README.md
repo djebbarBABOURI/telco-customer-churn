@@ -101,3 +101,18 @@ Interprétation :
 - R² = 0.999 : le modèle explique environ 99,9 % de la variance de la variable cible sur les données de test.
 - MAE = 0.79 : l'écart absolu moyen entre les valeurs prédites et réelles est de 0,79 unité.
 Conclusion : le modèle Ridge obtient de très bonnes performances.
+
+
+## 10. Sélection du nombre optimal de clusters
+
+L'objectif est de comparer K-Means et Agglomerative Clustering afin de déterminer le meilleur nombre de clusters.
+
+| Algorithme | K | Silhouette | Davies-Bouldin |
+|---|---:|---:|---:|
+| K-Means | 2 | **0.426** | 0.927 |
+| K-Means | 4 | 0.421 | **0.781** |
+| K-Means | 3 | 0.405 | 0.923 |
+| Agglomerative | 2 | 0.404 | 0.975 |
+
+**Conclusion :** K-Means donne les meilleurs résultats. K = 2 maximise le score Silhouette, tandis que K = 4 minimise l'indice Davies-Bouldin.
+K-Means avec K = 4 est retenu, car il présente le meilleur indice Davies-Bouldin (0.781) tout en conservant un score Silhouette satisfaisant (0.421).
