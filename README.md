@@ -151,3 +151,21 @@ L'objectif est d'identifier les services fréquemment souscrits ensemble grâce 
 - Un lift supérieur à 1 indique une association positive entre les services.
 - Les clients souscrivent fréquemment aux services de streaming et à la protection des appareils ensemble.
 
+## 13. Analyse des facteurs associés au churn
+
+L'objectif est d'identifier les combinaisons de caractéristiques les plus associées au départ des clients à l'aide des règles d'association Apriori.
+
+| Antécédents | Support | Confiance | Lift |
+|---|---:|---:|---:|
+| Contrat mensuel, Fibre optique, Paiement électronique | 0.112 | 0.604 | 2.275 |
+| Contrat mensuel, Fibre optique, StreamingTV | 0.081 | 0.568 | 2.140 |
+| Contrat mensuel, Fibre optique, Lignes multiples | 0.095 | 0.547 | 2.062 |
+| Contrat mensuel, Fibre optique, Téléphone | 0.165 | 0.546 | 2.058 |
+| Contrat mensuel, Fibre optique | 0.165 | 0.546 | 2.058 |
+
+**Interprétation :**
+- La combinaison contrat mensuel, fibre optique et paiement électronique présente le lift le plus élevé (2.275).
+- Un lift supérieur à 2 indique une association positive importante avec le churn.
+- Les contrats mensuels et le paiement électronique apparaissent régulièrement dans les règles.
+
+**Conclusion :** les contrats mensuels, la fibre optique et le paiement par chèque électronique sont fortement associés au churn. Ces combinaisons permettent d'identifier des profils de clients à surveiller en priorité.
