@@ -7,3 +7,4 @@ mlxtend
 joblib
 pytest
 streamlit
+shap

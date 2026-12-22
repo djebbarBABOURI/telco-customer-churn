@@ -19,6 +19,7 @@ from src.association import rules_churn, rules_services
 
 from src.retention import prioritize
 
+from src.explainability import shap_analysis
 
 STEPS = [
     eda_target,
@@ -29,6 +30,7 @@ STEPS = [
     clf_evaluate,
     clf_threshold,
     explain,
+    shap_analysis,
     reg_compare,
     reg_evaluate,
     anomaly_profiles,

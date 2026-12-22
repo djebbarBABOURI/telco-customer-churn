@@ -522,7 +522,47 @@ Pour lancer l'application :
 streamlit run app.py
 ```
 
-## 13. Résultats récapitulatifs
+## 13. Interprétation des résultats SHAP
+
+L'analyse SHAP permet d'identifier les variables qui influencent le plus les prédictions du modèle et de comprendre leur impact sur le risque de désabonnement (*churn*).
+
+### 1. Importance globale des variables
+
+Les variables les plus influentes sont :
+
+- **Contract (0.60)** : principale variable explicative.
+- **tenure (0.48)** : l'ancienneté du client joue un rôle majeur.
+- **InternetService (0.26)** : le type de connexion Internet influence les prédictions.
+- **TechSupport, OnlineSecurity et MonthlyCharges** : contribuent également de manière importante.
+
+Le modèle s'appuie donc principalement sur les caractéristiques contractuelles, l'ancienneté et les services souscrits.
+
+### 2. Impact des variables
+
+Le graphique SHAP Summary montre que :
+
+- Les contrats mensuels augmentent le risque prédit, contrairement aux contrats de longue durée.
+- Une faible ancienneté augmente généralement le risque de churn.
+- L'absence de support technique et de sécurité en ligne contribue à augmenter ce risque.
+- Des frais mensuels élevés et le paiement par chèque électronique ont également une contribution positive.
+
+### 3. Explication individuelle
+
+Le graphique Waterfall illustre une prédiction pour un client particulier. Les principales contributions positives sont :
+
+- Ancienneté (`tenure = 1`) : +1.22
+- Contrat mensuel : +0.58
+- Frais mensuels : +0.33
+- Internet par fibre optique : +0.31
+
+Ces caractéristiques contribuent à augmenter le score prédit de churn, qui atteint 2.303.
+
+### 4. Conclusion
+
+L'analyse SHAP confirme l'importance du type de contrat et de l'ancienneté dans les prédictions du désabonnement. Elle permet également de comprendre l'influence des différentes caractéristiques à l'échelle globale et individuelle.
+
+**Remarque :** les valeurs SHAP sont exprimées en log-cotes (*log-odds*) et décrivent les contributions des variables aux prédictions du modèle, sans établir de relation causale.
+## 14. Résultats récapitulatifs
 
 | Étape | Résultat |
 |---|---|
@@ -534,7 +574,7 @@ streamlit run app.py
 | Clustering | K-Means, 2 segments, silhouette : 0.426 |
 | Règle de churn | Contrat mensuel + fibre + paiement électronique, confiance : 60,4 %, lift : 2.275 |
 
-## 14. Limites du projet
+## 15. Limites du projet
 
 Plusieurs limites doivent être prises en compte lors de l'interprétation des résultats :
 
@@ -544,7 +584,7 @@ Plusieurs limites doivent être prises en compte lors de l'interprétation des r
 - **Régression :** le R² proche de 1 s'explique notamment par le fait que les charges mensuelles dépendent directement des services souscrits. Ce résultat ne doit donc pas être interprété comme une performance exceptionnelle généralisable.
 - **Clustering :** K-Means avec quatre segments présente une silhouette proche de celle obtenue avec deux segments (0.421 contre 0.426) et un meilleur indice Davies-Bouldin (0.781 contre 0.927). Le choix de deux segments privilégie ici la simplicité d'interprétation.
 
-## 15. Conclusion générale
+## 16. Conclusion générale
 
 Ce projet propose une approche globale de l'analyse et de la rétention des clients télécom.
 
