@@ -1,88 +1,325 @@
 # Rétention des clients télécom
 
-**Problématique :** quels clients risquent de résilier, pourquoi, et qui contacter en priorité avec un budget limité ?
+**Problématique :** quels clients risquent de résilier leur abonnement, quels sont les facteurs associés à leur départ et lesquels contacter en priorité lorsque le budget de rétention est limité ?
 
-Données : Telco Customer Churn (jeu d'exemple publié par IBM, 7043 clients, 21 colonnes).
+Ce projet consiste à analyser les données clients d'un opérateur télécom afin de mieux comprendre les comportements de résiliation (*churn*), de construire des modèles prédictifs et d'identifier les clients sur lesquels concentrer les efforts de rétention.
 
-## Exécution
+**Données utilisées :** Telco Customer Churn, jeu de données d'exemple publié par IBM, comprenant 7 043 clients et 21 colonnes.
+
+## 1. Objectifs du projet
+
+Le projet repose sur plusieurs axes complémentaires :
+
+- **Analyse exploratoire :** comprendre les caractéristiques des clients qui résilient leur abonnement.
+- **Classification :** prédire les clients susceptibles de résilier.
+- **Optimisation du seuil :** adapter les décisions aux coûts métier des erreurs de prédiction.
+- **Régression :** estimer les charges mensuelles des clients.
+- **Détection d'anomalies :** identifier les profils atypiques et les écarts de facturation.
+- **Segmentation :** regrouper les clients selon leurs caractéristiques.
+- **Règles d'association :** identifier les services fréquemment souscrits ensemble et les combinaisons associées au churn.
+- **Priorisation :** établir une liste de clients à contacter en fonction du gain estimé.
+- **Visualisation :** présenter les résultats dans un tableau de bord interactif.
+
+## 2. Structure du projet
+
+```text
+telco-customer-churn/
+│
+├── data/
+│   └── Telco-Customer-Churn.csv
+│
+├── src/
+│   ├── config.py
+│   │
+│   ├── data/
+│   │   ├── data.py
+│   │   └── cleaning.py
+│   │
+│   ├── analysis/
+│   │   ├── eda_target.py
+│   │   ├── eda_categories.py
+│   │   └── eda_numeric.py
+│   │
+│   ├── features/
+│   │   ├── features.py
+│   │   ├── preprocessing.py
+│   │   └── split.py
+│   │
+│   ├── classification/
+│   │   ├── clf_compare.py
+│   │   ├── clf_tune.py
+│   │   ├── clf_evaluate.py
+│   │   ├── clf_threshold.py
+│   │   └── explain.py
+│   │
+│   ├── regression/
+│   │   ├── reg_compare.py
+│   │   └── reg_evaluate.py
+│   │
+│   ├── anomalies/
+│   │   ├── anomaly_profiles.py
+│   │   └── anomaly_billing.py
+│   │
+│   ├── clustering/
+│   │   ├── cluster_select.py
+│   │   └── cluster_profiles.py
+│   │
+│   ├── association/
+│   │   ├── baskets.py
+│   │   ├── rules_services.py
+│   │   └── rules_churn.py
+│   │
+│   └── retention/
+│       └── prioritize.py
+│
+├── tests/
+│   ├── test_cleaning.py
+│   ├── test_features.py
+│   └── test_leakage.py
+│
+├── models/
+│   ├── churn.joblib
+│   └── charges.joblib
+│
+├── outputs/
+│   └── résultats, graphiques et fichiers CSV
+│
+├── .github/
+│   └── workflows/
+│       └── tests.yml
+│
+├── .gitignore
+├── requirements.txt
+├── main.py
+├── app.py
+└── README.md
+```
+
+**Organisation du code :**
+
+- `data/` : chargement et nettoyage des données.
+- `analysis/` : analyses exploratoires et visualisations.
+- `features/` : création des variables, prétraitement et séparation des données.
+- `classification/` : comparaison, optimisation et évaluation des modèles de classification.
+- `regression/` : comparaison et évaluation des modèles de régression.
+- `anomalies/` : détection des profils atypiques et des écarts de facturation.
+- `clustering/` : sélection du nombre de clusters et analyse des segments.
+- `association/` : préparation des paniers et extraction des règles d'association.
+- `retention/` : calcul du gain estimé et priorisation des clients à contacter.
+- `tests/` : vérification du nettoyage, des variables et de l'absence de fuite de données.
+- `models/` : stockage des modèles entraînés.
+- `outputs/` : stockage des résultats des analyses et des visualisations.
+
+Les dossiers `models/` et `outputs/` sont générés automatiquement lors de l'exécution du projet. Les fichiers de modèles et de résultats ne sont donc pas nécessairement présents dans le dépôt Git.
+
+## 3. Installation et exécution
+
+### Installation des dépendances
+
 ```bash
 pip install -r requirements.txt
+```
+
+### Exécution complète
+
+Le fichier `main.py` permet de lancer automatiquement les différentes étapes du projet dans le bon ordre :
+
+```bash
 python main.py
-python -m pytest
+```
+
+### Exécution des tests
+
+```bash
+python -m pytest -q
+```
+
+### Lancement du tableau de bord
+
+Après avoir exécuté le pipeline :
+
+```bash
 streamlit run app.py
 ```
 
-## commandes :
+## 4. Exécution individuelle des analyses
 
-python -m src.data.data
+Il est également possible de lancer chaque étape séparément.
 
-2. Comparaison des modèles
-python -m src.classification.clf_compare
+**Chargement et préparation des données**
 
-3. Optimisation des hyperparamètres
-python -m src.classification.clf_tune
+```bash
+python -m src.data
+python -m src.cleaning
+```
 
-4. Évaluation du modèle
-python -m src.classification.clf_evaluate
+**Analyse exploratoire**
 
-## Resultats des analyses 
+```bash
+python -m src.eda_target
+python -m src.eda_categories
+python -m src.eda_numeric
+```
 
-### 1. Variables catégorielles
-Le churn est plus élevé chez les clients ayant un contrat mensuel, utilisant la fibre optique, payant par chèque électronique et ne bénéficiant pas de support technique.
+**Classification**
 
-### 2. Distribution du Churn
-Le dataset est déséquilibré : la majorité des clients n'ont pas résilié leur abonnement (environ 73 %), contre 27 % ayant résilié.
+```bash
+python -m src.clf_compare
+python -m src.clf_tune
+python -m src.clf_evaluate
+python -m src.clf_threshold
+python -m src.explain
+```
 
-### 3. Matrice de corrélation
-L'ancienneté (Tenure) présente la corrélation négative la plus importante avec le churn (-0,35). Les charges mensuelles ont une faible corrélation positive (0,19).
+**Régression**
 
-### 4. Variables numériques
+```bash
+python -m src.reg_compare
+python -m src.reg_evaluate
+```
+
+**Détection des anomalies**
+
+```bash
+python -m src.anomaly_profiles
+python -m src.anomaly_billing
+```
+
+**Clustering**
+
+```bash
+python -m src.cluster_select
+python -m src.cluster_profiles
+```
+
+**Règles d'association**
+
+```bash
+python -m src.rules_services
+python -m src.rules_churn
+```
+
+**Priorisation des clients**
+
+```bash
+python -m src.prioritize
+```
+
+---
+
+## 5. Analyse exploratoire des données
+
+### 5.1. Distribution du churn
+
+Le jeu de données présente un déséquilibre entre les deux classes :
+
+- Environ 73 % des clients n'ont pas résilié leur abonnement.
+- Environ 27 % des clients ont résilié.
+
+Cette répartition doit être prise en compte lors de la construction des modèles. L'accuracy seule ne suffit donc pas pour évaluer correctement leurs performances.
+
+### 5.2. Analyse des variables catégorielles
+
+L'analyse des taux de résiliation selon les catégories montre que le churn est davantage présent chez les clients :
+
+- Ayant un contrat mensuel.
+- Utilisant la fibre optique.
+- Payant par chèque électronique (*Electronic Check*).
+- Ne bénéficiant pas de support technique.
+
+Ces caractéristiques permettent de mieux comprendre les profils associés aux résiliations.
+
+### 5.3. Analyse des variables numériques
+
 Les clients ayant résilié présentent généralement une ancienneté et des charges totales plus faibles. Ils sont également davantage représentés dans les tranches de facturation mensuelle élevées.
 
-### Conclusion générale
-Le churn est principalement associé à une faible ancienneté, aux contrats mensuels et à certaines caractéristiques des services et paiements. Ces variables seront utiles pour construire un modèle prédictif de résiliation.
+L'ancienneté apparaît comme une variable particulièrement intéressante pour comprendre le comportement des clients.
 
+### 5.4. Matrice de corrélation
 
-## 4. Comparaison des modèles de classification
+La matrice de corrélation met notamment en évidence :
+
+- **Ancienneté (Tenure) :** corrélation négative de -0,35 avec le churn.
+- **Charges mensuelles (MonthlyCharges) :** faible corrélation positive de 0,19.
+
+L'ancienneté est donc davantage associée au comportement de résiliation que les charges mensuelles prises individuellement.
+
+### Conclusion de l'analyse exploratoire
+
+Le churn est principalement associé à une faible ancienneté, aux contrats mensuels et à certaines caractéristiques des services et des moyens de paiement.
+
+Ces observations constituent une première base pour construire les modèles prédictifs.
+
+## 6. Classification : prédiction du churn
+
+L'objectif est de comparer plusieurs algorithmes afin de sélectionner celui qui distingue le mieux les clients susceptibles de résilier leur abonnement.
+
+La comparaison est réalisée par validation croisée sur les données d'entraînement.
+
+### 6.1. Comparaison des modèles
 
 | Modèle | ROC-AUC | Average Precision |
 |---|---:|---:|
-| Gradient Boosting | 0.848 | 0.671 |
+| Gradient Boosting | **0.848** | **0.671** |
 | Logistic Regression | 0.846 | 0.664 |
 | Random Forest | 0.842 | 0.655 |
 | KNN | 0.836 | 0.626 |
 | Baseline | 0.500 | 0.265 |
 
-**Conclusion :** Le Gradient Boosting obtient les meilleures performances, avec un ROC-AUC de 0.848 et une Average Precision de 0.671.
+**Interprétation :**
 
-**Comparaison avec la baseline :** Tous les modèles testés surpassent nettement la baseline (ROC-AUC de 0.500 et Average Precision de 0.265), ce qui montre leur capacité à mieux distinguer les clients susceptibles de résilier. Le Gradient Boosting obtient la meilleure amélioration.
+Le Gradient Boosting obtient les meilleures performances parmi les modèles testés, avec un ROC-AUC de 0.848 et une Average Precision de 0.671.
 
-## 5. Conclusion générale
+Tous les modèles surpassent nettement la baseline, ce qui montre leur capacité à mieux distinguer les clients susceptibles de résilier.
 
-Le Gradient Boosting est le meilleur modèle parmi ceux testés pour prédire le churn.
+### 6.2. Évaluation sur les données de test
 
-## 6. Courbes ROC et Precision-Recall
+Après l'optimisation, le modèle Gradient Boosting est évalué sur un jeu de test indépendant.
 
-- **Courbe ROC (AUC = 0.85) :** Le modèle présente une bonne capacité à distinguer les clients susceptibles de résilier de ceux qui ne résilient pas.
-- **Courbe Precision-Recall (AP = 0.66) :** Le modèle offre un compromis entre la précision et le rappel. Lorsque le rappel augmente, la précision diminue progressivement.
+Les résultats obtenus sont :
 
-**Conclusion :** Les deux courbes confirment que le Gradient Boosting possède une bonne capacité prédictive. Cependant, il reste nécessaire d'ajuster le seuil de classification pour détecter davantage de clients à risque tout en limitant les fausses alertes.
+- ROC-AUC : 0.846.
+- Average Precision : 0.663.
 
+Les courbes ROC et Precision-Recall permettent de compléter cette évaluation.
 
-## 8. Optimisation du seuil de classification
+**Courbe ROC :** avec une AUC de 0.85, le modèle présente une bonne capacité à distinguer les clients susceptibles de résilier des autres.
 
-Le seuil de classification a été ajusté afin de réduire le coût des erreurs liées à la prédiction du churn.
+**Courbe Precision-Recall :** avec une Average Precision de 0.66, le modèle offre un compromis intéressant entre précision et rappel. Lorsque le rappel augmente, la précision diminue progressivement.
 
-- **Seuil initial (0.50) :** coût de 102 300.
-- **Seuil optimisé (0.14) :** coût de 62 900.
-- **Réduction du coût :** environ 38,5 %.
+Ces deux indicateurs confirment les bonnes performances du modèle, tout en montrant l'intérêt d'adapter le seuil de classification au contexte métier.
 
-**Conclusion :** L'ajustement du seuil de 0.50 à 0.14 permet de réduire significativement le coût estimé, passant de 102 300 à 62 900. et donc le seuil de 0.14 permet de détecter davantage de clients susceptibles de résilier, réduisant ainsi les faux négatifs.
+### 6.3. Optimisation du seuil de classification
 
+Le seuil de décision initial est fixé à 0.50. Cependant, dans un contexte de rétention, manquer un client susceptible de résilier peut coûter davantage qu'une fausse alerte.
 
-## 9. Comparaison des modèles de régression
+Les hypothèses retenues sont :
 
-L'objectif est de prédire une valeur numérique à partir des caractéristiques des clients.
+- Coût d'un faux négatif : 500.
+- Coût d'un faux positif : 100.
+
+Le seuil optimal est recherché à partir de prédictions hors échantillon sur les données d'entraînement.
+
+| Seuil | Coût estimé sur le test |
+|---|---:|
+| 0.50 | 102 300 |
+| 0.14 | **62 900** |
+
+**Résultat :** le passage du seuil de 0.50 à 0.14 permet de réduire le coût estimé d'environ 38,5 %.
+
+Un seuil plus faible permet de détecter davantage de clients susceptibles de résilier, au prix d'un nombre potentiellement plus important de fausses alertes.
+
+### Conclusion de la classification
+
+Le Gradient Boosting est le meilleur modèle parmi ceux testés. L'ajustement du seuil à 0.14 améliore également son utilisation dans un contexte où les faux négatifs sont particulièrement coûteux.
+
+## 7. Régression : prédiction des charges mensuelles
+
+L'objectif de cette partie est de prédire une valeur numérique à partir des caractéristiques des clients.
+
+La variable cible est `MonthlyCharges`. Les variables `TotalCharges` et `Churn` sont exclues des caractéristiques utilisées pour éviter les fuites de données.
+
+### 7.1. Comparaison des modèles
 
 | Modèle | R² | MAE |
 |---|---:|---:|
@@ -92,28 +329,61 @@ L'objectif est de prédire une valeur numérique à partir des caractéristiques
 | Baseline | -0.001 | 26.261 |
 
 **Interprétation :**
-- **Ridge :** obtient les meilleures performances, avec la MAE la plus faible.
-- **Gradient Boosting :** présente des performances très proches de Ridge.
+
+- **Ridge :** obtient la meilleure performance, avec la MAE la plus faible.
+- **Gradient Boosting :** présente des résultats très proches de Ridge.
 - **Random Forest :** offre également de bons résultats, légèrement inférieurs.
-- **Baseline :** présente des performances nettement plus faibles que les autres modèles.
+- **Baseline :** présente des performances nettement plus faibles.
 
-**Conclusion :** Ridge est le meilleur modèle de régression parmi ceux testés. Il présente une erreur absolue moyenne de 0.783, contre 26.261 pour la baseline.
+### 7.2. Évaluation du modèle Ridge
 
-
-### Évaluation du modèle de régression
-|Modèle|	R²|	MAE|
+| Modèle | R² | MAE |
 |---|---:|---:|
-|Ridge|	0.999	|0.79|
+| Ridge | 0.999 | 0.79 |
 
-Interprétation :
-- R² = 0.999 : le modèle explique environ 99,9 % de la variance de la variable cible sur les données de test.
-- MAE = 0.79 : l'écart absolu moyen entre les valeurs prédites et réelles est de 0,79 unité.
-Conclusion : le modèle Ridge obtient de très bonnes performances.
+Le modèle Ridge obtient de très bonnes performances sur les données de test :
 
+- **R² = 0.999 :** le modèle explique environ 99,9 % de la variance de la variable cible sur les données de test.
+- **MAE = 0.79 :** l'écart absolu moyen entre les valeurs prédites et réelles est d'environ 0,79 unité.
 
-## 10. Sélection du nombre optimal de clusters
+### Conclusion de la régression
 
-L'objectif est de comparer K-Means et Agglomerative Clustering afin de déterminer le meilleur nombre de clusters.
+Ridge est le meilleur modèle de régression parmi ceux testés. Il présente une erreur absolue moyenne nettement inférieure à celle de la baseline.
+
+Il faut toutefois interpréter ce résultat avec prudence : les charges mensuelles dépendent directement des services souscrits, ce qui explique en partie ce R² particulièrement élevé.
+
+## 8. Détection des anomalies
+
+Deux analyses complémentaires sont réalisées afin de repérer des situations atypiques.
+
+### 8.1. Profils clients atypiques
+
+L'algorithme Isolation Forest est utilisé pour identifier les clients présentant des caractéristiques inhabituelles à partir de leur ancienneté, de leurs charges et du nombre de services souscrits.
+
+**Résultat :** 141 profils atypiques identifiés.
+
+Ces profils peuvent faire l'objet d'une analyse complémentaire.
+
+### 8.2. Anomalies de facturation
+
+Une deuxième analyse compare les charges mensuelles réelles aux charges estimées par le modèle de régression.
+
+Les écarts importants sont identifiés à partir d'un seuil statistique correspondant à trois écarts-types.
+
+**Résultat :** 59 écarts de facturation détectés.
+
+Ces résultats constituent des pistes d'investigation et ne signifient pas nécessairement qu'il existe une erreur de facturation.
+
+## 9. Segmentation des clients par clustering
+
+L'objectif est de regrouper les clients selon leurs caractéristiques afin de faire apparaître des profils similaires.
+
+Les algorithmes K-Means et Agglomerative Clustering sont comparés à l'aide de deux indicateurs :
+
+- **Silhouette :** mesure la cohésion des groupes et leur séparation.
+- **Davies-Bouldin :** mesure la similarité entre les clusters ; une valeur faible est préférable.
+
+### 9.1. Sélection du nombre de clusters
 
 | Algorithme | K | Silhouette | Davies-Bouldin |
 |---|---:|---:|---:|
@@ -122,12 +392,15 @@ L'objectif est de comparer K-Means et Agglomerative Clustering afin de détermin
 | K-Means | 3 | 0.405 | 0.923 |
 | Agglomerative | 2 | 0.404 | 0.975 |
 
-**Conclusion :** K-Means donne les meilleurs résultats. K = 2 maximise le score Silhouette, tandis que K = 4 minimise l'indice Davies-Bouldin.
-K-Means avec K = 2 est retenu.
+**Conclusion :**
 
-## 11. Profilage des clusters
+K-Means avec K = 2 maximise le score Silhouette, tandis que K = 4 minimise l'indice Davies-Bouldin.
 
-L'objectif est d'analyser les caractéristiques moyennes des clients de chaque segment afin d'identifier leurs comportements.
+K-Means avec deux clusters est retenu pour la suite de l'analyse.
+
+### 9.2. Profilage des clusters
+
+Les caractéristiques moyennes des deux segments sont présentées ci-dessous.
 
 | Segment | Ancienneté | Facture mensuelle | Services | Churn | Clients |
 |---|---:|---:|---:|---:|---:|
@@ -135,16 +408,31 @@ L'objectif est d'analyser les caractéristiques moyennes des clients de chaque s
 | 1 | 20.89 | 44.77 | 1.81 | 28 % | 3891 |
 
 **Interprétation :**
-- **Segment 0 :** clients anciens, utilisant davantage de services et ayant des factures élevées.
-- **Segment 1 :** clients moins anciens, utilisant moins de services et ayant des factures plus faibles.
 
-**Conclusion :** le clustering identifie deux profils distincts : les clients fidèles et multi-services (segment 0) et les clients moins anciens et moins équipés (segment 1), dont le taux de churn est légèrement plus élevé (28 %).
+- **Segment 0 :** clients plus anciens, utilisant davantage de services et ayant des factures mensuelles plus élevées.
+- **Segment 1 :** clients moins anciens, utilisant moins de services et présentant des factures mensuelles plus faibles.
 
+Le taux de churn est légèrement plus élevé dans le segment 1 (28 % contre 24 %).
 
+### Conclusion du clustering
 
-## 12. Règles d'association
+La segmentation permet d'identifier deux profils distincts : des clients anciens et multi-services, et des clients moins anciens et moins équipés.
 
-L'objectif est d'identifier les services fréquemment souscrits ensemble grâce à l'algorithme Apriori.
+Le deuxième segment présente un taux de résiliation légèrement supérieur et mérite donc une attention particulière.
+
+## 10. Règles d'association avec Apriori
+
+L'algorithme Apriori est utilisé pour identifier les combinaisons de caractéristiques et de services fréquemment rencontrées chez les clients.
+
+Trois indicateurs permettent d'interpréter les règles :
+
+- **Support :** proportion de clients concernés par la combinaison.
+- **Confiance :** proportion des clients ayant les antécédents qui possèdent également le conséquent.
+- **Lift :** mesure la force de l'association par rapport à une occurrence indépendante.
+
+### 10.1. Associations entre les services
+
+L'objectif est d'identifier les services fréquemment souscrits ensemble.
 
 | Antécédents | Conséquent | Support | Confiance | Lift |
 |---|---|---:|---:|---:|
@@ -155,13 +443,16 @@ L'objectif est d'identifier les services fréquemment souscrits ensemble grâce 
 | StreamingMovies, StreamingTV | DeviceProtection | 0.178 | 0.646 | 1.880 |
 
 **Interprétation :**
-- La règle la plus forte associe DeviceProtection et StreamingTV à StreamingMovies (confiance de 80 %).
-- Un lift supérieur à 1 indique une association positive entre les services.
-- Les clients souscrivent fréquemment aux services de streaming et à la protection des appareils ensemble.
 
-## 13. Analyse des facteurs associés au churn
+- La première règle associe DeviceProtection et StreamingTV à StreamingMovies, avec une confiance de 80 %.
+- Les lifts supérieurs à 1 indiquent des associations positives entre les services.
+- Les services de streaming et la protection des appareils apparaissent régulièrement dans les mêmes combinaisons.
 
-L'objectif est d'identifier les combinaisons de caractéristiques les plus associées au départ des clients à l'aide des règles d'association Apriori.
+Ces associations permettent de mieux comprendre les habitudes de souscription des clients.
+
+### 10.2. Associations liées au churn
+
+Cette analyse cherche à identifier les combinaisons de caractéristiques les plus associées à la résiliation.
 
 | Antécédents | Support | Confiance | Lift |
 |---|---:|---:|---:|
@@ -172,28 +463,93 @@ L'objectif est d'identifier les combinaisons de caractéristiques les plus assoc
 | Contrat mensuel, Fibre optique | 0.165 | 0.546 | 2.058 |
 
 **Interprétation :**
-- La combinaison contrat mensuel, fibre optique et paiement électronique présente le lift le plus élevé (2.275).
-- Un lift supérieur à 2 indique une association positive importante avec le churn.
-- Les contrats mensuels et le paiement électronique apparaissent régulièrement dans les règles.
 
-**Conclusion :** les contrats mensuels, la fibre optique et le paiement par chèque électronique sont fortement associés au churn. Ces combinaisons permettent d'identifier des profils de clients à surveiller en priorité.
+La combinaison contrat mensuel, fibre optique et paiement électronique présente le lift le plus élevé (2.275).
 
+Cela signifie que le churn est plus de deux fois plus fréquent dans cette combinaison que dans l'ensemble de la population, selon les règles extraites.
 
-# Résultats
+Les contrats mensuels et la fibre optique apparaissent régulièrement dans les associations identifiées.
+
+**Conclusion :**
+
+Les clients ayant un contrat mensuel, utilisant la fibre optique et payant par chèque électronique constituent un profil particulièrement intéressant à surveiller.
+
+Ces associations permettent d'orienter les futures actions de rétention, sans pour autant établir de lien de causalité.
+
+## 11. Priorisation des clients à contacter
+
+Au-delà de la prédiction du churn, le projet cherche à identifier les clients pour lesquels une action de rétention pourrait présenter le meilleur intérêt économique.
+
+Un gain potentiel est estimé à partir de la formule suivante :
+
+```python
+gain = probabilite_churn * taux_succes_offre * revenu_annuel - cout_offre
+```
+
+Les hypothèses retenues sont :
+
+- Taux de succès estimé de l'offre : 30 %.
+- Coût de l'offre : 50.
+- Revenu annuel estimé : charges mensuelles × 12.
+
+Les probabilités sont calculées à partir de prédictions hors échantillon afin d'éviter de noter un client avec un modèle qui l'a déjà utilisé pendant son entraînement.
+
+Les clients encore actifs et présentant un gain estimé positif sont ensuite classés par ordre décroissant de gain.
+
+Le résultat est enregistré dans :
+
+```text
+outputs/clients_prioritaires.csv
+```
+
+Cette liste permet de disposer d'une première base de ciblage pour les actions de rétention, avec des hypothèses économiques qui restent à ajuster selon le contexte réel de l'entreprise.
+
+## 12. Tableau de bord Streamlit
+
+Une interface interactive a été développée avec Streamlit afin de faciliter l'exploitation des résultats.
+
+Elle permet notamment de :
+
+- Définir un budget de rétention.
+- Sélectionner les clients à contacter en fonction de ce budget.
+- Visualiser le nombre de clients retenus.
+- Consulter le gain net annuel estimé.
+- Télécharger la liste des clients prioritaires au format CSV.
+
+Pour lancer l'application :
+
+```bash
+streamlit run app.py
+```
+
+## 13. Résultats récapitulatifs
 
 | Étape | Résultat |
 |---|---|
-| Classification | Gradient Boosting, AUC test 0,846 |
-| Seuil métier | 0,14 au lieu de 0,50 : coût test de 102 300 à 62 900 |
-| Variables clés | ancienneté, type de contrat, type d'internet |
-| Régression | Ridge, R² 0,999, MAE 0,79 |
+| Classification | Gradient Boosting, AUC test : 0.846 |
+| Seuil métier | 0.14 au lieu de 0.50 : coût de 102 300 à 62 900 |
+| Variables clés | Ancienneté, contrat, type d'internet |
+| Régression | Ridge, R² : 0.999, MAE : 0.79 |
 | Anomalies | 141 profils atypiques, 59 écarts de facturation |
-| Clustering | KMeans, 2 segments (silhouette 0,426) |
-| Règle de churn | mensuel + fibre + chèque électronique : 60 % de départs (lift 2,28) |
+| Clustering | K-Means, 2 segments, silhouette : 0.426 |
+| Règle de churn | Contrat mensuel + fibre + paiement électronique, confiance : 60,4 %, lift : 2.275 |
 
-## Limites
-- Données d'exemple IBM, sans dates : pas de validation dans le temps.
-- Associations, pas de causalité : valider les offres par un test A/B.
-- Les coûts et le taux de succès de l'offre sont des hypothèses.
-- R² proche de 1 : le prix découle des services, ce n'est pas un exploit prédictif.
-- KMeans avec 4 segments obtient une silhouette proche (0,421) et un meilleur Davies-Bouldin.
+## 14. Limites du projet
+
+Plusieurs limites doivent être prises en compte lors de l'interprétation des résultats :
+
+- **Données d'exemple :** le jeu de données IBM ne contient pas de dates permettant une validation temporelle des prédictions.
+- **Associations et causalité :** les règles d'association identifient des relations statistiques, mais ne prouvent pas qu'une caractéristique provoque la résiliation. Des tests A/B seraient nécessaires pour valider les actions commerciales.
+- **Hypothèses économiques :** les coûts des erreurs, le coût des offres et leur taux de succès sont des hypothèses qui doivent être ajustées à partir de données métier réelles.
+- **Régression :** le R² proche de 1 s'explique notamment par le fait que les charges mensuelles dépendent directement des services souscrits. Ce résultat ne doit donc pas être interprété comme une performance exceptionnelle généralisable.
+- **Clustering :** K-Means avec quatre segments présente une silhouette proche de celle obtenue avec deux segments (0.421 contre 0.426) et un meilleur indice Davies-Bouldin (0.781 contre 0.927). Le choix de deux segments privilégie ici la simplicité d'interprétation.
+
+## 15. Conclusion générale
+
+Ce projet propose une approche globale de l'analyse et de la rétention des clients télécom.
+
+La classification permet d'identifier les clients susceptibles de résilier, tandis que l'optimisation du seuil prend en compte le coût métier des erreurs de prédiction. Les analyses complémentaires apportent une meilleure compréhension des profils clients, des habitudes de souscription et des facteurs associés au churn.
+
+La segmentation, les règles d'association et la détection d'anomalies enrichissent cette analyse. Enfin, la priorisation des clients et le tableau de bord Streamlit permettent de transformer les résultats obtenus en pistes d'actions concrètes.
+
+L'objectif final est de dépasser la simple prédiction de résiliation pour proposer une démarche d'aide à la décision, orientée vers une utilisation plus efficace du budget de rétention.
