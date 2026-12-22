@@ -4,6 +4,14 @@
 
 Données : Telco Customer Churn (jeu d'exemple publié par IBM, 7043 clients, 21 colonnes).
 
+## Exécution
+```bash
+pip install -r requirements.txt
+python main.py
+python -m pytest
+streamlit run app.py
+```
+
 ## commandes :
 
 python -m src.data.data
@@ -169,3 +177,23 @@ L'objectif est d'identifier les combinaisons de caractéristiques les plus assoc
 - Les contrats mensuels et le paiement électronique apparaissent régulièrement dans les règles.
 
 **Conclusion :** les contrats mensuels, la fibre optique et le paiement par chèque électronique sont fortement associés au churn. Ces combinaisons permettent d'identifier des profils de clients à surveiller en priorité.
+
+
+# Résultats
+
+| Étape | Résultat |
+|---|---|
+| Classification | Gradient Boosting, AUC test 0,846 |
+| Seuil métier | 0,14 au lieu de 0,50 : coût test de 102 300 à 62 900 |
+| Variables clés | ancienneté, type de contrat, type d'internet |
+| Régression | Ridge, R² 0,999, MAE 0,79 |
+| Anomalies | 141 profils atypiques, 59 écarts de facturation |
+| Clustering | KMeans, 2 segments (silhouette 0,426) |
+| Règle de churn | mensuel + fibre + chèque électronique : 60 % de départs (lift 2,28) |
+
+## Limites
+- Données d'exemple IBM, sans dates : pas de validation dans le temps.
+- Associations, pas de causalité : valider les offres par un test A/B.
+- Les coûts et le taux de succès de l'offre sont des hypothèses.
+- R² proche de 1 : le prix découle des services, ce n'est pas un exploit prédictif.
+- KMeans avec 4 segments obtient une silhouette proche (0,421) et un meilleur Davies-Bouldin.
