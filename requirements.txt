@@ -8,3 +8,8 @@ joblib
 pytest
 streamlit
 shap
+fastapi
+uvicorn
+pydantic>=2
+requests
+httpx
