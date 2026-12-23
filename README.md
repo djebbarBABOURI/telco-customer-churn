@@ -28,6 +28,13 @@ telco-customer-churn/
 ├── data/
 │   └── Telco-Customer-Churn.csv
 │
+├── api/
+│   ├── main.py
+│   └── schemas.py
+│
+├── app/
+│   └── dashboard.py
+│
 ├── src/
 │   ├── config.py
 │   │
@@ -91,7 +98,6 @@ telco-customer-churn/
 ├── .gitignore
 ├── requirements.txt
 ├── main.py
-├── app.py
 └── README.md
 ```
 
@@ -134,12 +140,13 @@ python main.py
 python -m pytest -q
 ```
 
-### Lancement du tableau de bord
+### Lancement de l'application
 
-Après avoir exécuté le pipeline :
+Après avoir exécuté le pipeline, ouvrir deux terminaux :
 
 ```bash
-streamlit run app.py
+uvicorn api.main:app          # terminal 1
+streamlit run app/dashboard.py  # terminal 2
 ```
 
 ## 4. Exécution individuelle des analyses
@@ -504,23 +511,66 @@ outputs/clients_prioritaires.csv
 
 Cette liste permet de disposer d'une première base de ciblage pour les actions de rétention, avec des hypothèses économiques qui restent à ajuster selon le contexte réel de l'entreprise.
 
-## 12. Tableau de bord Streamlit
+## 12. Application : API et tableau de bord
 
-Une interface interactive a été développée avec Streamlit afin de faciliter l'exploitation des résultats.
+Une API FastAPI (`api/main.py`) sert le modèle. Le tableau de bord
+(`app/dashboard.py`) propose cinq pages : vue d'ensemble, prédiction,
+explicabilité, priorisation et évaluation.
 
-Elle permet notamment de :
+### API
 
-- Définir un budget de rétention.
-- Sélectionner les clients à contacter en fonction de ce budget.
-- Visualiser le nombre de clients retenus.
-- Consulter le gain net annuel estimé.
-- Télécharger la liste des clients prioritaires au format CSV.
+Lancement : `uvicorn api.main:app --reload`
+Documentation interactive : http://127.0.0.1:8000/docs
 
-Pour lancer l'application :
+| Route | Rôle |
+|---|---|
+| `GET /health` | État du service et du modèle |
+| `POST /predict` | Probabilité, seuil métier, client à risque ou non |
+| `POST /explain` | 8 principales contributions SHAP |
+| `POST /prioritize` | Gain estimé et priorité |
+
+Priorité : `haute` si gain ≥ 150, `moyenne` si gain > 0, sinon `faible`,
+avec gain = probabilité × 0,30 × facture mensuelle × 12 − 50.
+
+Erreurs : 422 (entrée invalide), 503 (modèle absent), 500 (erreur interne).
+
+#### Exemple
 
 ```bash
-streamlit run app.py
+curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d '{
+ "gender":"Female","SeniorCitizen":"No","Partner":"No","Dependents":"No","tenure":2,
+ "PhoneService":"Yes","MultipleLines":"No","InternetService":"Fiber optic",
+ "OnlineSecurity":"No","OnlineBackup":"No","DeviceProtection":"No","TechSupport":"No",
+ "StreamingTV":"No","StreamingMovies":"No","Contract":"Month-to-month",
+ "PaperlessBilling":"Yes","PaymentMethod":"Electronic check","MonthlyCharges":75}'
+```# API
+
+Lancement : `uvicorn api.main:app --reload`
+Documentation interactive : http://127.0.0.1:8000/docs
+
+| Route | Rôle |
+|---|---|
+| `GET /health` | État du service et du modèle |
+| `POST /predict` | Probabilité, seuil métier, client à risque ou non |
+| `POST /explain` | 8 principales contributions SHAP |
+| `POST /prioritize` | Gain estimé et priorité |
+
+Priorité : `haute` si gain ≥ 150, `moyenne` si gain > 0, sinon `faible`,
+avec gain = probabilité × 0,30 × facture mensuelle × 12 − 50.
+
+Erreurs : 422 (entrée invalide), 503 (modèle absent), 500 (erreur interne).
+
+## Exemple
+
+```bash
+curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d '{
+ "gender":"Female","SeniorCitizen":"No","Partner":"No","Dependents":"No","tenure":2,
+ "PhoneService":"Yes","MultipleLines":"No","InternetService":"Fiber optic",
+ "OnlineSecurity":"No","OnlineBackup":"No","DeviceProtection":"No","TechSupport":"No",
+ "StreamingTV":"No","StreamingMovies":"No","Contract":"Month-to-month",
+ "PaperlessBilling":"Yes","PaymentMethod":"Electronic check","MonthlyCharges":75}'
 ```
+
 
 ## 13. Interprétation des résultats SHAP
 
@@ -557,7 +607,20 @@ Le graphique Waterfall illustre une prédiction pour un client particulier. Les 
 
 Ces caractéristiques contribuent à augmenter le score prédit de churn, qui atteint 2.303.
 
-### 4. Conclusion
+### 4. Lire les graphiques SHAP
+
+Les valeurs sont en log-cotes. Une valeur positive augmente le score de churn,
+une valeur négative le diminue, par rapport à la valeur de base du modèle.
+
+| Fichier (`outputs/`) | Lecture |
+|---|---|
+| `shap_global.png` | Poids moyen de chaque variable, sans indication de sens. |
+| `shap_summary.png` | Un point par client et par colonne encodée. À droite : hausse du score. Couleur : valeur de la colonne (rouge = élevée). |
+| `shap_waterfall.png` | Du score de base au score du client le plus à risque du jeu de test. |
+
+Génération : `python -m src.explainability.shap_analysis`
+
+### 5. Conclusion
 
 L'analyse SHAP confirme l'importance du type de contrat et de l'ancienneté dans les prédictions du désabonnement. Elle permet également de comprendre l'influence des différentes caractéristiques à l'échelle globale et individuelle.
 
