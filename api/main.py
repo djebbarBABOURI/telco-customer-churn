@@ -5,7 +5,9 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from api.schemas import Client, Prediction
-from src.inference import load_model, load_threshold, predict_proba
+from src.explainability.shap_analysis import ChurnExplainer
+from src.inference import load_model, load_threshold, predict_proba, prepare
+from src.retention.prioritize import expected_gain, priority_level
 
 logger = logging.getLogger("api")
 
@@ -14,6 +16,7 @@ logger = logging.getLogger("api")
 async def lifespan(app):
     try:
         app.state.model = load_model()
+        app.state.explainer = ChurnExplainer(app.state.model)
     except Exception:
         logger.exception("Chargement du modèle impossible")
         app.state.model = None
@@ -47,3 +50,20 @@ def predict(client: Client, request: Request, model=Depends(get_model)):
     proba = predict_proba(model, client.model_dump())
     seuil = request.app.state.threshold
     return Prediction(probabilite=round(proba, 4), seuil=seuil, a_risque=proba >= seuil)
+
+
+
+@app.post("/explain")
+def explain(client: Client, request: Request, model=Depends(get_model)):
+    data = client.model_dump()
+    result = request.app.state.explainer.explain_one(prepare(data))
+    result["probabilite"] = round(predict_proba(model, data), 4)
+    return result
+
+
+@app.post("/prioritize")
+def prioritize(client: Client, model=Depends(get_model)):
+    proba = predict_proba(model, client.model_dump())
+    gain = expected_gain(proba, client.MonthlyCharges)
+    return {"probabilite": round(proba, 4), "gain_estime": round(gain, 2),
+            "priorite": priority_level(gain)}
